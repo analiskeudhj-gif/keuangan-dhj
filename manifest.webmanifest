@@ -1,0 +1,13 @@
+{
+  "name": "Dashboard Keuangan Project DHJ",
+  "short_name": "Keuangan DHJ",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#15157d",
+  "theme_color": "#15157d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
