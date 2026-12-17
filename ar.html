@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Piutang per Produk 3D</title><style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0B0F19;color:#fff;font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+#layar{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,#16233f 0,#0B0F19 70%)}canvas{display:block;touch-action:none}
+#panel{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));max-width:min(340px,calc(100vw - 64px));padding:14px 18px;border-radius:16px;background:rgba(11,15,25,.82);border:1px solid rgba(148,163,184,.25);pointer-events:none}
+h1{margin:0;font-size:15px;font-weight:600;color:#cbd5e1}#angka{margin:2px 0 4px;font-size:26px;font-weight:700}#ket{margin:0;font-size:14px;line-height:1.5;color:#cbd5e1}
+#bawah{position:fixed;left:16px;right:16px;bottom:max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#info{margin:0;max-width:420px;padding:10px 16px;border-radius:12px;background:#1e293b;font-size:14px;line-height:1.45;text-align:center}
+#ar{pointer-events:auto;min-height:48px;padding:0 32px;border:0;border-radius:12px;font:600 16px system-ui,sans-serif;background:#2563eb;color:#fff;cursor:pointer}#ar:focus-visible{outline:3px solid #67e8f9;outline-offset:3px}
+#masuk,#tunggu{position:fixed;inset:0;margin:auto;width:min(340px,calc(100vw - 72px));height:fit-content;padding:26px 24px;border-radius:16px;background:#fff;color:#1b1c22}#tunggu{text-align:center}#masuk h1{font-size:20px;color:#15157d}#masuk label{display:block;margin:14px 0 5px;font-size:14px;font-weight:600}#masuk input{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;font:16px system-ui,sans-serif}#masuk button{width:100%;min-height:44px;margin-top:18px;border:0;border-radius:8px;background:#15157d;color:#fff;font:600 16px system-ui,sans-serif}#masuk button:disabled{opacity:.6}#galat{margin:12px 0 0;color:#b3261e;font-size:14px}
+[hidden]{display:none!important}body.di-ar,body.di-ar #layar{background:none}
+</style></head><body><div id="layar"></div><form id="masuk" novalidate hidden><h1>Piutang 3D, PT. Duta Hita Jaya</h1><label for="email">Email</label><input id="email" type="email" autocomplete="username" autocapitalize="none"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"><button id="kirim">Masuk</button><p id="galat" role="alert"></p></form>
+<p id="tunggu" role="status">Memuat data piutang…</p>
+<div id="isi" hidden><div id="panel" aria-live="polite"><h1 id="judul"></h1><p id="angka"></p><p id="ket"></p></div>
+<div id="bawah"><p id="info" role="status" hidden></p><button id="ar" type="button">Enter AR</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="ar.js"></script></body></html>
