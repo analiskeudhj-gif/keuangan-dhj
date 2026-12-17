@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15157d">
+<meta name="robots" content="noindex,nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Keuangan DHJ">
+<title>Dashboard Keuangan Project | DHJ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+html,body{margin:0;height:100%;background:#15157d;color:#fff;font-family:system-ui,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f5f6f9}
+#mulai{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;box-sizing:border-box}
+#mulai img{width:96px;height:96px}#mulai p{margin:0;font-size:16px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 22px;border:0;border-radius:8px;background:#fff;color:#15157d}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="mulai"><img src="icon.svg" alt="Logo DHJ"><p id="pesan" role="status">Membuka dashboard…</p><button id="ulang" hidden>Coba lagi</button></div>
+<script>
+// Halaman ini hanya bingkai. Login, izin, dan data diperiksa di server Apps Script.
+const SERVER = 'https://script.google.com/macros/s/AKfycbwbgcO-seuTJiPzHtgd-CNsrfCEeNWReTcY7_chk7XNCQOGGKOdAhfXx-ocVhd4HrNY_g/exec';
+// credentials: 'omit' = akun Google di browser tidak ikut dikirim, jadi banyak akun tidak menjadi masalah.
+window.DHJ_API = async (f, a) => {
+  const r = await fetch(SERVER, { method: 'POST', credentials: 'omit', body: JSON.stringify({ f, a }) });
+  if (!r.ok) throw new Error('Server tidak bisa dihubungi.');
+  const h = await r.json();
+  if (!h.ok) throw new Error(h.galat || 'Server gagal memproses permintaan.');
+  return h.data;
+};
+// Pengganti google.script.run di dalam dashboard.
+function jembatan(hal) {
+  window.HALAMAN_AWAL = hal;
+  const buat = (ok, gagal) => new Proxy({}, { get: (_, n) =>
+    n === 'withSuccessHandler' ? (f) => buat(f, gagal) :
+    n === 'withFailureHandler' ? (f) => buat(ok, f) :
+    (...a) => { parent.DHJ_API(n, a).then((d) => ok && ok(d), (e) => gagal && gagal(e)); } });
+  window.google = { script: { run: buat() } };
+}
+async function mulai() {
+  const pesan = document.getElementById('pesan'), ulang = document.getElementById('ulang');
+  pesan.textContent = 'Membuka dashboard…'; ulang.hidden = true;
+  try {
+    const html = await window.DHJ_API('tampilan', []);
+    const hal = new URLSearchParams(location.search).get('hal') === 'ar' ? 'ar' : 'retensi';
+    const f = document.createElement('iframe');
+    f.title = 'Dashboard Keuangan Project';
+    f.srcdoc = html.replace('<head>', () => '<head><script>(' + jembatan + ')("' + hal + '")<\/script>');
+    document.body.append(f);
+    document.getElementById('mulai').hidden = true;
+  } catch (e) {
+    pesan.textContent = 'Dashboard belum bisa dibuka. Periksa koneksi internet, lalu coba lagi.';
+    ulang.hidden = false;
+  }
+}
+document.getElementById('ulang').addEventListener('click', mulai);
+// Ikon PNG untuk iPhone, dibuat dari icon.svg.
+const gambar = new Image();
+gambar.onload = () => {
+  const c = document.createElement('canvas'); c.width = c.height = 180;
+  c.getContext('2d').drawImage(gambar, 0, 0, 180, 180);
+  const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png'); document.head.append(l);
+};
+gambar.src = 'icon.svg';
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+mulai();
+</script>
+</body>
+</html>
