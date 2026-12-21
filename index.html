@@ -12,203 +12,377 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <style>
-    :root {
-      --bar-h: 48px;
-      --navy: #15157d;
-      --navy-dark: #090e26;
-      --border: rgba(255, 255, 255, 0.16);
-    }
-
+    :root { --bar-h: 48px; --navy: #15157d; --navy-dark: #090e26; --border: rgba(255,255,255,0.16); }
     * { box-sizing: border-box; }
-
-    /* Latar belakang tajam berbasis gradient & pola vektor SVG (tanpa blur) */
     html, body {
-      margin: 0;
-      height: 100%;
-      color: #ffffff;
+      margin: 0; height: 100%; color: #fff;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background-color: var(--navy-dark);
       background-image:
-        radial-gradient(circle at 15% 15%, rgba(56, 86, 214, 0.42) 0%, transparent 48%),
-        radial-gradient(circle at 85% 80%, rgba(21, 21, 125, 0.65) 0%, transparent 52%),
+        radial-gradient(circle at 15% 15%, rgba(56,86,214,0.42) 0%, transparent 48%),
+        radial-gradient(circle at 85% 80%, rgba(21,21,125,0.65) 0%, transparent 52%),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0v48' fill='none' stroke='rgba(255,255,255,0.045)' stroke-width='1'/%3E%3C/svg%3E");
       background-repeat: no-repeat, no-repeat, repeat;
       background-size: cover, cover, 48px 48px;
     }
-
     .top-bar {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      height: var(--bar-h);
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 0 12px;
-      background: rgba(9, 14, 38, 0.96);
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
+      position: fixed; top: 0; left: 0; right: 0; height: var(--bar-h); z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px;
+      background: rgba(9,14,38,0.96); border-bottom: 1px solid var(--border); overflow-x: auto;
     }
-
-    .top-bar .group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+    .top-bar .group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .top-bar a, .top-bar button {
+      font: inherit; font-size: 12px; font-weight: 700; min-height: 32px; padding: 0 12px;
+      border-radius: 6px; border: 1px solid var(--border); cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; white-space: nowrap; transition: background 0.15s ease;
     }
-
-    .top-bar a,
-    .top-bar button {
-      font: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      min-height: 32px;
-      padding: 0 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      white-space: nowrap;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .top-bar a.nav-link {
-      background: transparent;
-      color: #dbeafe;
-    }
-
-    .top-bar a.nav-link:hover,
-    .top-bar a.nav-link.active {
-      background: #2563eb;
-      border-color: #3b82f6;
-      color: #ffffff;
-    }
-
-    .top-bar button.btn-print {
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-    }
-
-    .top-bar button.btn-print:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    .top-bar button.btn-unduh {
-      background: #ffffff;
-      color: var(--navy);
-      border-color: #ffffff;
-    }
-
-    .top-bar button.btn-unduh:hover {
-      background: #e0e7ff;
-    }
-
-    iframe#dhjFrame {
-      position: fixed;
-      top: var(--bar-h);
-      left: 0;
-      width: 100%;
-      height: calc(100% - var(--bar-h));
-      border: 0;
-      background: #f4f6fb;
-    }
-
-    #mulai {
-      min-height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      text-align: center;
-      padding: 24px;
-    }
-
+    .top-bar a.nav-link { background: transparent; color: #dbeafe; }
+    .top-bar a.nav-link:hover, .top-bar a.nav-link.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    .top-bar button.btn-print { background: rgba(255,255,255,0.1); color: #fff; }
+    .top-bar button.btn-print:hover { background: rgba(255,255,255,0.2); }
+    .top-bar button.btn-unduh { background: #fff; color: var(--navy); border-color: #fff; }
+    .top-bar button.btn-unduh:hover { background: #e0e7ff; }
+    iframe#dhjFrame { position: fixed; top: var(--bar-h); left: 0; width: 100%; height: calc(100% - var(--bar-h)); border: 0; background: #f4f6fb; }
+    #mulai { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; }
     #mulai img { width: 96px; height: 96px; }
     #mulai p { margin: 0; font-size: 16px; }
+    #ulang { font: inherit; font-weight: 700; min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: #fff; color: var(--navy); cursor: pointer; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(4,7,20,0.72); }
+    .modal-card { width: min(400px, 100%); background: #fff; color: #0f172a; border-radius: 12px; padding: 18px 20px; box-shadow: 0 18px 42px rgba(0,0,0,0.42); }
+    .modal-card h3 { margin: 0 0 4px 0; font-size: 16px; color: var(--navy); }
+    .modal-sub { margin: 0 0 12px 0; font-size: 12px; color: #475569; }
+    .modal-card label { display: block; font-size: 12px; font-weight: 600; color: #1e293b; margin-top: 10px; }
+    .modal-card input[type="date"] { width: 100%; padding: 9px 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; font-size: 13px; }
+    .status-box { margin-top: 12px; padding: 8px 10px; border-radius: 6px; font-size: 12px; line-height: 1.45; background: #f1f5f9; color: #334155; display: none; }
+    .status-box.warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .status-box.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .modal-actions button { font: inherit; font-size: 12.5px; font-weight: 700; padding: 8px 14px; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer; }
+    .btn-batal { background: #fff; color: #334155; }
+    .btn-csv { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .btn-pdf { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-fallback { margin-top: 8px; font: inherit; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 6px; border: 1px solid #92400e; background: #fff; color: #92400e; cursor: pointer; }
+    [hidden] { display: none !important; }
+    @media print {
+      .top-bar, .modal-backdrop { display: none !important; }
+      iframe#dhjFrame { position: static; width: 100%; height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <nav class="group" aria-label="Halaman utama">
+      <a class="nav-link" data-hal="ar" href="?hal=ar">AR</a>
+      <a class="nav-link" data-hal="retensi" href="?hal=retensi">Retensi</a>
+      <a class="nav-link" data-hal="ketepatan" href="?hal=ketepatan">Ketepatan</a>
+    </nav>
+    <div class="group">
+      <button type="button" class="btn-print" onclick="cetakDashboard()">Print</button>
+      <button type="button" class="btn-unduh" onclick="bukaModalUnduh()">Unduh</button>
+    </div>
+  </header>
 
-    #ulang {
-      font: inherit;
-      font-weight: 700;
-      min-height: 44px;
-      padding: 0 22px;
-      border: 0;
-      border-radius: 8px;
-      background: #ffffff;
-      color: var(--navy);
-      cursor: pointer;
+  <div id="modalUnduh" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="judulUnduh">
+    <div class="modal-card">
+      <h3 id="judulUnduh">Unduh Laporan</h3>
+      <p class="modal-sub">Pilih rentang tanggal dan format file.</p>
+      <label for="tglMulai">Dari tanggal</label>
+      <input type="date" id="tglMulai" value="2026-12-18">
+      <label for="tglSelesai">Sampai tanggal</label>
+      <input type="date" id="tglSelesai" value="2026-12-21">
+      <div id="statusUnduh" class="status-box" role="status"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-batal" onclick="tutupModalUnduh()">Batal</button>
+        <button type="button" class="btn-csv" onclick="prosesUnduh('csv')">Unduh CSV</button>
+        <button type="button" class="btn-pdf" onclick="prosesUnduh('pdf')">Unduh PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mulai">
+    <img src="icon.svg" alt="Logo DHJ">
+    <p id="pesan" role="status">Membuka dashboard…</p>
+    <button id="ulang" hidden>Coba lagi</button>
+  </div>
+
+  <script>
+    const SERVER = 'https://script.google.com/macros/s/AKfycbwbgcO-seuTJiPzHtgd-CNsrfCEeNWReTcY7_chk7XNCQOGGKOdAhfXx-ocVhd4HrNY_g/exec';
+
+    const BULAN_MAP = {
+      jan: '01', januari: '01', january: '01', feb: '02', februari: '02', february: '02', peb: '02',
+      mar: '03', maret: '03', march: '03', apr: '04', april: '04', mei: '05', may: '05',
+      jun: '06', juni: '06', june: '06', jul: '07', juli: '07', july: '07',
+      agu: '08', ags: '08', agustus: '08', aug: '08', august: '08',
+      sep: '09', sept: '09', september: '09', okt: '10', oktober: '10', oct: '10', october: '10',
+      nov: '11', nop: '11', november: '11', des: '12', desember: '12', dec: '12', december: '12'
+    };
+
+    window.DHJ_API = async (f, a) => {
+      const r = await fetch(SERVER, { method: 'POST', credentials: 'omit', body: JSON.stringify({ f, a }) });
+      if (!r.ok) throw new Error('Server tidak bisa dihubungi.');
+      const h = await r.json();
+      if (!h.ok) throw new Error(h.galat || 'Server gagal memproses permintaan.');
+      return h.data;
+    };
+
+    function jembatan(hal) {
+      window.HALAMAN_AWAL = hal;
+      const buat = (ok, gagal) => new Proxy({}, {
+        get: (_, n) =>
+          n === 'withSuccessHandler' ? (f) => buat(f, gagal) :
+          n === 'withFailureHandler' ? (f) => buat(ok, f) :
+          (...a) => { parent.DHJ_API(n, a).then((d) => ok && ok(d), (e) => gagal && gagal(e)); }
+      });
+      window.google = { script: { run: buat() } };
     }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(4, 7, 20, 0.72);
+    function escapeHtml(teks) {
+      return String(teks ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    .modal-card {
-      width: min(400px, 100%);
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: 12px;
-      padding: 18px 20px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+    function csvCell(nilai) {
+      return '"' + String(nilai ?? '').replace(/"/g, '""') + '"';
     }
 
-    .modal-card h3 {
-      margin: 0 0 4px 0;
-      font-size: 16px;
-      color: var(--navy);
+    function parseTanggal(teks) {
+      const s = String(teks || '').trim();
+      let m = s.match(/\b(20\d{2})[-\/](0?[1-9]|1[0-2])[-\/](0?[1-9]|[12]\d|3[01])\b/);
+      if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+      m = s.match(/\b(0?[1-9]|[12]\d|3[01])[-\/](0?[1-9]|1[0-2])[-\/](20\d{2})\b/);
+      if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+      m = s.match(/\b(0?[1-9]|[12]\d|3[01])\s+([A-Za-z]+)\.?\s+(20\d{2}|\d{2})\b/);
+      if (m) {
+        const bln = BULAN_MAP[m[2].toLowerCase()];
+        if (bln) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + bln + '-' + m[1].padStart(2, '0');
+      }
+      return '';
     }
 
-    .modal-sub {
-      margin: 0 0 12px 0;
-      font-size: 12px;
-      color: #475569;
+    function formatTanggalIndo(iso) {
+      const nama = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      const p = String(iso || '').split('-');
+      return p.length === 3 ? Number(p[2]) + ' ' + nama[Number(p[1]) - 1] + ' ' + p[0] : iso;
     }
 
-    .modal-card label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: #1e293b;
-      margin-top: 10px;
+    function tampilStatus(htmlPesan, jenis) {
+      const el = document.getElementById('statusUnduh');
+      el.className = 'status-box' + (jenis ? ' ' + jenis : '');
+      el.innerHTML = htmlPesan;
+      el.style.display = 'block';
     }
 
-    .modal-card input[type="date"] {
-      width: 100%;
-      padding: 9px 10px;
-      margin-top: 4px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font: inherit;
-      font-size: 13px;
+    function bukaModalUnduh() {
+      document.getElementById('statusUnduh').style.display = 'none';
+      document.getElementById('modalUnduh').style.display = 'flex';
     }
 
-    .status-box {
-      margin-top: 12px;
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      line-height: 1.45;
-      background: #f1f5f9;
-      color: #334155;
-      display: none;
+    function tutupModalUnduh() {
+      document.getElementById('modalUnduh').style.display = 'none';
     }
 
-    .status-box.warn {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
+    document.getElementById('modalUnduh').addEventListener('click', (e) => {
+      if (e.target.id === 'modalUnduh') tutupModalUnduh();
+    });
+
+    function cetakDashboard() {
+      tutupModalUnduh();
+      const iframe = document.getElementById('dhjFrame');
+      try {
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+          return;
+        }
+      } catch (_) {}
+      window.print();
     }
 
-    .status-box.ok {
-      background: #dcfce7;
-      color
+    let pendingExport = null;
+
+    window.addEventListener('message', (event) => {
+      const iframe = document.getElementById('dhjFrame');
+      if (!iframe || event.source !== iframe.contentWindow) return;
+      const msg = event.data;
+      if (!msg || msg.type !== 'DHJ_EXPORT_RESULT') return;
+      if (pendingExport) {
+        pendingExport(Array.isArray(msg.rows) ? msg.rows : []);
+        pendingExport = null;
+      }
+    });
+
+    function mintaDataDariIframe(mulai, selesai) {
+      return new Promise((resolve) => {
+        const iframe = document.getElementById('dhjFrame');
+        if (!iframe || !iframe.contentWindow) return resolve([]);
+        const timer = setTimeout(() => { pendingExport = null; resolve([]); }, 1800);
+        pendingExport = (rows) => { clearTimeout(timer); resolve(rows); };
+        iframe.contentWindow.postMessage({ type: 'DHJ_REQUEST_EXPORT', mulai, selesai }, '*');
+      });
+    }
+
+    function normalisasiArrayObjek(arr, mulai, selesai) {
+      const terfilter = arr.filter((r) => {
+        if (!r || typeof r !== 'object') return false;
+        const mentah = r.tanggal || r.tgl || r.tgl_bayar || r.date || '';
+        const tgl = parseTanggal(mentah) || String(mentah).slice(0, 10);
+        return tgl && (!mulai || tgl >= mulai) && (!selesai || tgl <= selesai);
+      });
+      if (!terfilter.length) return [];
+      const headers = Array.from(new Set(terfilter.flatMap((r) => Object.keys(r))));
+      return [{ judul: 'Data Transaksi DHJ', headers, rows: terfilter.map((r) => headers.map((k) => r[k] ?? '')) }];
+    }
+
+    function ambilTabelDariIframe(mulai, selesai) {
+      const iframe = document.getElementById('dhjFrame');
+      const hasil = [];
+      try {
+        const doc = iframe && iframe.contentDocument;
+        if (!doc) return hasil;
+        const tables = Array.from(doc.querySelectorAll('table')).filter((t) => !t.querySelector('table'));
+        tables.forEach((tbl, idx) => {
+          const theadCells = Array.from(tbl.querySelectorAll('thead th, thead td'));
+          let bodyRows = Array.from(tbl.querySelectorAll('tbody tr'));
+          let headers = theadCells.map((c) => c.innerText.trim());
+          if (!headers.length && bodyRows.length) {
+            headers = Array.from(bodyRows[0].querySelectorAll('th, td')).map((c) => c.innerText.trim());
+            bodyRows = bodyRows.slice(1);
+          }
+          if (headers.length < 2) return;
+          const cocok = [];
+          bodyRows.forEach((tr) => {
+            const cols = Array.from(tr.querySelectorAll('th, td')).map((c) => c.innerText.trim());
+            if (!cols.length) return;
+            if (cols.some((val) => { const t = parseTanggal(val); return t && t >= mulai && t <= selesai; })) cocok.push(cols);
+          });
+          if (cocok.length) {
+            const prevHeading = tbl.previousElementSibling ? tbl.previousElementSibling.innerText.trim() : '';
+            hasil.push({ judul: prevHeading || ('Tabel ' + (idx + 1)), headers, rows: cocok });
+          }
+        });
+      } catch (_) {}
+      return hasil;
+    }
+
+    async function ambilDataRentang(mulai, selesai) {
+      const dariPesan = await mintaDataDariIframe(mulai, selesai);
+      if (dariPesan.length) return normalisasiArrayObjek(dariPesan, mulai, selesai);
+      const iframe = document.getElementById('dhjFrame');
+      const sumberGlobal =
+        (Array.isArray(window.DHJ_EXPORT_ROWS) && window.DHJ_EXPORT_ROWS) ||
+        (iframe && iframe.contentWindow && Array.isArray(iframe.contentWindow.DHJ_EXPORT_ROWS) && iframe.contentWindow.DHJ_EXPORT_ROWS) ||
+        null;
+      if (sumberGlobal) {
+        const res = normalisasiArrayObjek(sumberGlobal, mulai, selesai);
+        if (res.length) return res;
+      }
+      return ambilTabelDariIframe(mulai, selesai);
+    }
+
+    function eksporCsv(mulai, selesai, sections) {
+      sections.sort((a, b) => b.rows.length - a.rows.length);
+      const s = sections[0];
+      const lines = [s.headers.map(csvCell).join(','), ...s.rows.map((row) => row.map(csvCell).join(','))];
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dhj_' + mulai + '_sd_' + selesai + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function eksporPdf(mulai, selesai, sections) {
+      const win = window.open('', '_blank');
+      if (!win) {
+        tampilStatus('Pop-up diblokir browser. Izinkan pop-up untuk menyimpan PDF atau klik Print.', 'warn');
+        return false;
+      }
+      const totalBaris = sections.reduce((acc, s) => acc + s.rows.length, 0);
+      const waktuCetak = new Date().toLocaleString('id-ID');
+      const blokTabel = sections.map((s) => {
+        const th = s.headers.map((h) => '<th>' + escapeHtml(h) + '</th>').join('');
+        const tr = s.rows.map((r) => '<tr>' + r.map((v) => '<td>' + escapeHtml(v) + '</td>').join('') + '</tr>').join('');
+        return '<h2>' + escapeHtml(s.judul) + ' (' + s.rows.length + ' baris)</h2><table><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table>';
+      }).join('');
+      const dokumen = [
+        '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">',
+        '<title>Laporan DHJ ' + escapeHtml(mulai) + ' sd ' + escapeHtml(selesai) + '</title>',
+        '<style>@page{size:A4 landscape;margin:12mm;}body{font-family:Arial,sans-serif;font-size:9pt;color:#0f172a;margin:0;}',
+        '.hdr{background:#15157d;color:#fff;padding:12px 16px;margin-bottom:14px;}.hdr h1{margin:0 0 2px;font-size:14pt;}.hdr p{margin:0;font-size:9pt;color:#dbeafe;}',
+        'h2{font-size:10.5pt;color:#15157d;margin:12px 0 6px;}table{width:100%;border-collapse:collapse;margin-bottom:14px;}',
+        'th{background:#1e293b;color:#fff;text-align:left;padding:6px 7px;border:1px solid #1e293b;font-size:8.2pt;}',
+        'td{padding:5px 7px;border:1px solid #cbd5e1;font-size:8pt;vertical-align:top;}tbody tr:nth-child(even) td{background:#f8fafc;}tr{page-break-inside:avoid;}',
+        '.ftr{font-size:7.8pt;color:#64748b;border-top:1px solid #cbd5e1;padding-top:6px;}<\/style><\/head><body>',
+        '<div class="hdr"><h1>Laporan Dashboard Keuangan Project — PT. Duta Hita Jaya</h1>',
+        '<p>Periode: ' + escapeHtml(formatTanggalIndo(mulai)) + ' s/d ' + escapeHtml(formatTanggalIndo(selesai)) + ' · Total ' + totalBaris + ' baris · Dicetak: ' + escapeHtml(waktuCetak) + '</p></div>',
+        blokTabel,
+        '<div class="ftr">Sumber: Dashboard Keuangan Project | DHJ. Pilih "Save as PDF" pada tujuan cetak browser.</div><\/body><\/html>'
+      ].join('');
+      win.document.open();
+      win.document.write(dokumen);
+      win.document.close();
+      setTimeout(() => { win.focus(); win.print(); }, 280);
+      return true;
+    }
+
+    async function prosesUnduh(format) {
+      const mulai = document.getElementById('tglMulai').value;
+      const selesai = document.getElementById('tglSelesai').value;
+      if (!mulai || !selesai || mulai > selesai) {
+        tampilStatus('Pilih rentang tanggal yang valid.', 'warn');
+        return;
+      }
+      tampilStatus('Mengambil data ' + formatTanggalIndo(mulai) + ' s/d ' + formatTanggalIndo(selesai) + '…', '');
+      const sections = await ambilDataRentang(mulai, selesai);
+      if (!sections.length) {
+        const tombolFallback = format === 'pdf'
+          ? '<br><button type="button" class="btn-fallback" onclick="cetakDashboard()">Simpan tampilan aktif ke PDF</button>'
+          : '';
+        tampilStatus(
+          'Tidak ditemukan baris bertanggal ' + escapeHtml(formatTanggalIndo(mulai)) + ' s/d ' + escapeHtml(formatTanggalIndo(selesai)) +
+          ' pada halaman aktif.' + tombolFallback,
+          'warn'
+        );
+        return;
+      }
+      const jumlah = sections.reduce((acc, s) => acc + s.rows.length, 0);
+      if (format === 'csv') {
+        eksporCsv(mulai, selesai, sections);
+        tampilStatus('CSV berhasil diunduh (' + jumlah + ' baris data).', 'ok');
+      } else {
+        const ok = eksporPdf(mulai, selesai, sections);
+        if (ok) tampilStatus('Jendela PDF siap disimpan (' + jumlah + ' baris data).', 'ok');
+      }
+    }
+
+    async function mulai() {
+      const pesan = document.getElementById('pesan');
+      const ulang = document.getElementById('ulang');
+      pesan.textContent = 'Membuka dashboard…';
+      ulang.hidden = true;
+      const paramHal = new URLSearchParams(location.search).get('hal');
+      const hal = ['ar', 'retensi', 'ketepatan'].includes(paramHal) ? paramHal : 'retensi';
+      document.querySelectorAll('.top-bar a[data-hal]').forEach((a) => {
+        a.classList.toggle('active', a.dataset.hal === hal);
+      });
+      try {
+        const html = await window.DHJ_API('tampilan', []);
+        const old = document.getElementById('dhjFrame');
+        if (old) old.remove();
+        const f = document.createElement('iframe');
+        f.id = 'dhjFrame';
+        f.title = 'Dashboard Keuangan Project';
+        const suntik = '<script>(' + jembatan + ')(' + JSON.stringify(hal) + ')<\/script>' +
+                       '<style>@media print{button,select{display:none !important;}body{background:#fff !important;}}<\/style>';
+        f.srcdoc = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + suntik) : suntik + html;
+        document.body.append(f);
+        document.getElementById('mulai').hidden = true;
+      } catch (e) {
+        pesan.textContent = 'Dashboard belum bisa dibuka. Periksa koneksi internet, lalu coba lagi.';
+        ulang.hidden = false;
+      }
+    }
