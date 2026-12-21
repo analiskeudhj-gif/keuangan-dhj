@@ -1,74 +1,212 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#15157d">
-<meta name="robots" content="noindex,nofollow">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Keuangan DHJ">
-<title>Dashboard Keuangan Project | DHJ</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<style>
-html,body{margin:0;height:100%;background:#15157d;color:#fff;font-family:system-ui,sans-serif}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f5f6f9}
-#mulai{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;box-sizing:border-box}
-#mulai img{width:96px;height:96px}#mulai p{margin:0;font-size:16px}
-button{font:inherit;font-weight:700;min-height:44px;padding:0 22px;border:0;border-radius:8px;background:#fff;color:#15157d}
-[hidden]{display:none!important}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#15157d">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Keuangan DHJ">
+  <title>Dashboard Keuangan Project | DHJ</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root { --bar-h: 44px; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: radial-gradient(circle at 20% 10%, #1d2b7a 0%, #0b1026 65%);
+      color: #fff;
+      font-family: system-ui, sans-serif;
+    }
+    .top-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--bar-h);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 12px;
+      background: rgba(11, 16, 38, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      box-sizing: border-box;
+    }
+    .top-bar .group { display: flex; align-items: center; gap: 6px; }
+    .top-bar a, .top-bar button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: #fff;
+      color: #15157d;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .top-bar a.secondary {
+      background: transparent;
+      color: #fff;
+    }
+    iframe {
+      position: fixed;
+      top: var(--bar-h);
+      left: 0;
+      width: 100%;
+      height: calc(100% - var(--bar-h));
+      border: 0;
+      background: #f5f6f9;
+    }
+    #mulai {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    #mulai img { width: 96px; height: 96px; }
+    #mulai p { margin: 0; font-size: 16px; }
+    #ulang {
+      font: inherit; font-weight: 700; min-height: 44px; padding: 0 22px;
+      border: 0; border-radius: 8px; background: #fff; color: #15157d;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.6);
+    }
+    .modal-card {
+      width: min(360px, 92vw);
+      background: #fff; color: #111827;
+      border-radius: 10px; padding: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+    .modal-card label { display: block; font-size: 12px; font-weight: 600; margin-top: 10px; }
+    .modal-card input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    [hidden] { display: none !important; }
+    @media print {
+      .top-bar, .modal-backdrop { display: none !important; }
+      iframe { position: static; width: 100%; height: auto; }
+    }
+  </style>
 </head>
 <body>
-<div id="mulai"><img src="icon.svg" alt="Logo DHJ"><p id="pesan" role="status">Membuka dashboard…</p><button id="ulang" hidden>Coba lagi</button></div>
-<script>
-// Halaman ini hanya bingkai. Login, izin, dan data diperiksa di server Apps Script.
-const SERVER = 'https://script.google.com/macros/s/AKfycbwbgcO-seuTJiPzHtgd-CNsrfCEeNWReTcY7_chk7XNCQOGGKOdAhfXx-ocVhd4HrNY_g/exec';
-// credentials: 'omit' = akun Google di browser tidak ikut dikirim, jadi banyak akun tidak menjadi masalah.
-window.DHJ_API = async (f, a) => {
-  const r = await fetch(SERVER, { method: 'POST', credentials: 'omit', body: JSON.stringify({ f, a }) });
-  if (!r.ok) throw new Error('Server tidak bisa dihubungi.');
-  const h = await r.json();
-  if (!h.ok) throw new Error(h.galat || 'Server gagal memproses permintaan.');
-  return h.data;
-};
-// Pengganti google.script.run di dalam dashboard.
-function jembatan(hal) {
-  window.HALAMAN_AWAL = hal;
-  const buat = (ok, gagal) => new Proxy({}, { get: (_, n) =>
-    n === 'withSuccessHandler' ? (f) => buat(f, gagal) :
-    n === 'withFailureHandler' ? (f) => buat(ok, f) :
-    (...a) => { parent.DHJ_API(n, a).then((d) => ok && ok(d), (e) => gagal && gagal(e)); } });
-  window.google = { script: { run: buat() } };
-}
-async function mulai() {
-  const pesan = document.getElementById('pesan'), ulang = document.getElementById('ulang');
-  pesan.textContent = 'Membuka dashboard…'; ulang.hidden = true;
-  try {
-    const html = await window.DHJ_API('tampilan', []);
-    const hal = new URLSearchParams(location.search).get('hal') === 'ar' ? 'ar' : 'retensi';
-    const f = document.createElement('iframe');
-    f.title = 'Dashboard Keuangan Project';
-    f.srcdoc = html.replace('<head>', () => '<head><script>(' + jembatan + ')("' + hal + '")<\/script>');
-    document.body.append(f);
-    document.getElementById('mulai').hidden = true;
-  } catch (e) {
-    pesan.textContent = 'Dashboard belum bisa dibuka. Periksa koneksi internet, lalu coba lagi.';
-    ulang.hidden = false;
-  }
-}
-document.getElementById('ulang').addEventListener('click', mulai);
-// Ikon PNG untuk iPhone, dibuat dari icon.svg.
-const gambar = new Image();
-gambar.onload = () => {
-  const c = document.createElement('canvas'); c.width = c.height = 180;
-  c.getContext('2d').drawImage(gambar, 0, 0, 180, 180);
-  const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png'); document.head.append(l);
-};
-gambar.src = 'icon.svg';
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-mulai();
-</script>
+  <div class="top-bar">
+    <div class="group">
+      <a class="secondary" href="?hal=ar">AR</a>
+      <a class="secondary" href="?hal=retensi">Retensi</a>
+      <a class="secondary" href="?hal=ketepatan">Ketepatan</a>
+    </div>
+    <div class="group">
+      <button type="button" onclick="window.print()">Print</button>
+      <button type="button" onclick="bukaModalUnduh()">Unduh</button>
+    </div>
+  </div>
+
+  <div id="modalUnduh" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <strong>Unduh Data (Rentang Tanggal)</strong>
+      <label for="tglMulai">Dari tanggal</label>
+      <input type="date" id="tglMulai" value="2026-12-18">
+      <label for="tglSelesai">Sampai tanggal</label>
+      <input type="date" id="tglSelesai" value="2026-12-21">
+      <div class="modal-actions">
+        <button type="button" onclick="tutupModalUnduh()">Batal</button>
+        <button type="button" onclick="unduhRentang()">Download CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mulai">
+    <img src="icon.svg" alt="Logo DHJ">
+    <p id="pesan" role="status">Membuka dashboard…</p>
+    <button id="ulang" hidden>Coba lagi</button>
+  </div>
+
+  <script>
+    const SERVER = 'https://script.google.com/macros/s/AKfycbwbgcO-seuTJiPzHtgd-CNsrfCEeNWReTcY7_chk7XNCQOGGKOdAhfXx-ocVhd4HrNY_g/exec';
+    window.DHJ_API = async (f, a) => {
+      const r = await fetch(SERVER, { method: 'POST', credentials: 'omit', body: JSON.stringify({ f, a }) });
+      if (!r.ok) throw new Error('Server tidak bisa dihubungi.');
+      const h = await r.json();
+      if (!h.ok) throw new Error(h.galat || 'Server gagal memproses permintaan.');
+      return h.data;
+    };
+
+    function jembatan(hal) {
+      window.HALAMAN_AWAL = hal;
+      const buat = (ok, gagal) => new Proxy({}, {
+        get: (_, n) =>
+          n === 'withSuccessHandler' ? (f) => buat(f, gagal) :
+          n === 'withFailureHandler' ? (f) => buat(ok, f) :
+          (...a) => { parent.DHJ_API(n, a).then((d) => ok && ok(d), (e) => gagal && gagal(e)); }
+      });
+      window.google = { script: { run: buat() } };
+    }
+
+    function bukaModalUnduh() { document.getElementById('modalUnduh').style.display = 'flex'; }
+    function tutupModalUnduh() { document.getElementById('modalUnduh').style.display = 'none'; }
+
+    async function unduhRentang() {
+      const mulai = document.getElementById('tglMulai').value;
+      const selesai = document.getElementById('tglSelesai').value;
+      if (!mulai || !selesai || mulai > selesai) {
+        alert('Pilih rentang tanggal yang valid.');
+        return;
+      }
+      // Catatan: aktifkan endpoint ekspor di Apps Script jika ingin menarik baris terfilter dari server.
+      const rows = (window.DHJ_EXPORT_ROWS || []).filter((r) => r.tanggal >= mulai && r.tanggal <= selesai);
+      const header = ['tanggal', 'no_invoice', 'customer', 'kategori', 'nominal'];
+      const lines = [header.join(','), ...rows.map((r) => header.map((k) => JSON.stringify(r[k] ?? '')).join(','))];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dhj_${mulai}_sd_${selesai}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      tutupModalUnduh();
+    }
+
+    async function mulai() {
+      const pesan = document.getElementById('pesan'), ulang = document.getElementById('ulang');
+      pesan.textContent = 'Membuka dashboard…'; ulang.hidden = true;
+      try {
+        const html = await window.DHJ_API('tampilan', []);
+        const paramHal = new URLSearchParams(location.search).get('hal');
+        const hal = ['ar', 'retensi', 'ketepatan'].includes(paramHal) ? paramHal : 'retensi';
+        const f = document.createElement('iframe');
+        f.title = 'Dashboard Keuangan Project';
+        f.srcdoc = html.replace('<head>', () => '<head><script>(' + jembatan + ')("' + hal + '")<\/script>');
+        document.body.append(f);
+        document.getElementById('mulai').hidden = true;
+      } catch (e) {
+        pesan.textContent = 'Dashboard belum bisa dibuka. Periksa koneksi internet, lalu coba lagi.';
+        ulang.hidden = false;
+      }
+    }
+
+    document.getElementById('ulang').addEventListener('click', mulai);
+
+    const gambar = new Image();
+    gambar.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 180;
+      c.getContext('2d').drawImage(gambar, 0, 0, 180, 180);
+      const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png');
+      document.head.append(l);
+    };
+    gambar.src = 'icon.svg';
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    mulai();
+  </script>
 </body>
 </html>
