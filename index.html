@@ -35,7 +35,7 @@ window.DHJ_API = async (f, a) => {
   return h.data;
 };
 // Penamaan alur di Petunjuk pemakaian. Hapus baris ini jika teksnya sudah diganti di Apps Script.
-const NAMA = [["['Berjalan', 'Mulai", "['Berjalan (SPK)', 'Mulai"], ["['Terkirim', 'Barang", "['Terkirim (RFD)', 'Barang"], ["['Invoice', 'Tagihan", "['Invoice (AR JT)', 'Tagihan"]];
+const NAMA = [["['SO', 'Pesanan", "['SO (SO - SPK)', 'Pesanan"], ["['Berjalan', 'Mulai", "['Berjalan (SPK - RFD)', 'Mulai"], ["['Terkirim', 'Barang", "['Terkirim (RFD - SJ)', 'Barang"], ["['Invoice', 'Tagihan", "['Invoice (SJ - INV)', 'Tagihan"]];
 const perbaikiNama = (t) => NAMA.reduce((x, [lama, baru]) => x.replace(lama, () => baru), t);
 // Pengganti google.script.run di dalam dashboard.
 function jembatan(hal) {
