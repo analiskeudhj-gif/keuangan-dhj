@@ -95,7 +95,7 @@ function latarHalaman(dasar, daftar) {
   const pasangGaya = (d) => {
     if (!d || !d.head || d.getElementById('gaya-foto')) return;
     const s = d.createElement('style'); s.id = 'gaya-foto';
-    s.textContent = 'html[data-latar=proyek].foto-siap body.b-latar::before{background:linear-gradient(180deg,rgba(244,247,254,.9) 0,rgba(244,247,254,.86) 50%,rgba(244,247,254,.74) 100%),var(--foto-halaman) center/cover no-repeat}' +
+    s.textContent = 'html[data-latar=proyek].foto-siap body.b-latar::before{background:linear-gradient(180deg,rgba(244,247,254,.94) 0,rgba(244,247,254,.91) 50%,rgba(244,247,254,.84) 100%),var(--foto-halaman) center/cover no-repeat}' +
       '#layar div.lf{background-image:var(--foto-layar,none)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;filter:none!important}';
     d.head.append(s);
   };
