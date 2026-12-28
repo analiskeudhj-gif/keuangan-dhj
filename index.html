@@ -42,6 +42,50 @@ function jembatan(hal) {
     (...a) => { parent.DHJ_API(n, a).then((d) => ok && ok(d), (e) => gagal && gagal(e)); } });
   window.google = { script: { run: buat() } };
 }
+// Foto proyek di latar halaman login. Hanya tampil saat login terlihat; dashboard tetap polos.
+const FOTO = ['01-conveyor-tambang', '06-ship-unloader-pelabuhan', '03-kawasan-taman-melingkar', '08-gardu-listrik',
+  '05-jembatan-penyeberangan-kota', '12-rangka-atap-baja', '02-menara-pantau', '10-struktur-pabrik-biru',
+  '07-jembatan-penyeberangan-warna', '09-pembangkit', '11-conveyor-pesisir', '04-tangki-baja'];
+function latarFoto(dasar, daftar) {
+  const siap = () => {
+    const login = document.getElementById('login');
+    if (!login) return;
+    const gaya = document.createElement('style');
+    gaya.textContent = '#login{position:relative;isolation:isolate}#login>:not(.foto-latar){position:relative;z-index:1}' +
+      '.foto-latar{position:fixed;inset:0;z-index:0;overflow:hidden;background:#15157d;pointer-events:none}' +
+      '.foto-latar div{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.6s ease}' +
+      '.foto-latar div.tampil{opacity:1}' +
+      '.foto-latar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,14,78,.9) 0,rgba(12,14,78,.64) 48%,rgba(12,14,78,.22) 100%)}' +
+      '#login .lg-kiri h2,#login .lg-kiri p{text-shadow:0 1px 10px rgba(6,8,50,.6)}' +
+      '@media (max-width:900px){.foto-latar::after{background:rgba(12,14,78,.5)}}' +
+      '@media (prefers-reduced-motion:reduce){.foto-latar div{transition:none}}';
+    document.head.append(gaya);
+    const wadah = document.createElement('div');
+    wadah.className = 'foto-latar'; wadah.setAttribute('aria-hidden', 'true');
+    wadah.append(document.createElement('div'), document.createElement('div'));
+    login.prepend(wadah);
+    const ukuran = Math.max(innerWidth, innerHeight) * (window.devicePixelRatio || 1) > 1500 ? 'besar' : 'kecil';
+    const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let n = 0, lapis = 0, sibuk = false, gagal = 0;
+    const ganti = () => {
+      if (sibuk || gagal >= daftar.length || document.hidden || !login.offsetParent && getComputedStyle(login).display === 'none') return;
+      if (diam && n > 0) return;
+      sibuk = true;
+      const url = dasar + 'foto/' + ukuran + '/' + daftar[n++ % daftar.length] + '.webp', g = new Image();
+      g.onload = () => {
+        const [a, b] = lapis ? [wadah.children[1], wadah.children[0]] : [wadah.children[0], wadah.children[1]];
+        a.style.backgroundImage = 'url("' + url + '")'; a.className = 'tampil'; b.className = '';
+        lapis = 1 - lapis; sibuk = false; gagal = 0;
+      };
+      g.onerror = () => { sibuk = false; gagal++; };
+      g.src = url;
+    };
+    ganti();
+    setInterval(ganti, 7000);
+    new MutationObserver(() => { if (n === 0) ganti(); }).observe(login, { attributes: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', siap); else siap();
+}
 async function mulai() {
   const pesan = document.getElementById('pesan'), ulang = document.getElementById('ulang');
   pesan.textContent = 'Membuka dashboard…'; ulang.hidden = true;
@@ -50,7 +94,7 @@ async function mulai() {
     const hal = new URLSearchParams(location.search).get('hal') === 'ar' ? 'ar' : 'retensi';
     const f = document.createElement('iframe');
     f.title = 'Dashboard Keuangan Project';
-    f.srcdoc = html.replace('<head>', () => '<head><script>(' + jembatan + ')("' + hal + '")<\/script>');
+    f.srcdoc = html.replace('<head>', () => '<head><script>(' + jembatan + ')("' + hal + '");(' + latarFoto + ')(' + JSON.stringify(new URL('./', location.href).href.split('?')[0]) + ',' + JSON.stringify(FOTO) + ')<\/script>');
     document.body.append(f);
     document.getElementById('mulai').hidden = true;
   } catch (e) {
