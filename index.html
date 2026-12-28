@@ -71,7 +71,7 @@ function latarFoto(dasar, daftar) {
       if (sibuk || gagal >= daftar.length || document.hidden || !login.offsetParent && getComputedStyle(login).display === 'none') return;
       if (diam && n > 0) return;
       sibuk = true;
-      const url = dasar + 'foto/' + ukuran + '/' + daftar[n++ % daftar.length] + '.webp', g = new Image();
+      const url = dasar + ukuran + '/' + daftar[n++ % daftar.length] + '.webp', g = new Image();
       g.onload = () => {
         const [a, b] = lapis ? [wadah.children[1], wadah.children[0]] : [wadah.children[0], wadah.children[1]];
         a.style.backgroundImage = 'url("' + url + '")'; a.className = 'tampil'; b.className = '';
