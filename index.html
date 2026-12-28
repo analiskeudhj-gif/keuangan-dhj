@@ -11,17 +11,28 @@
 <title>Dashboard Keuangan Project | DHJ</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikon-180.png">
 <style>
 html,body{margin:0;height:100%;background:#15157d;color:#fff;font-family:system-ui,sans-serif}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f5f6f9}
 #mulai{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;box-sizing:border-box}
 #mulai img{width:96px;height:96px}#mulai p{margin:0;font-size:16px}
 button{font:inherit;font-weight:700;min-height:44px;padding:0 22px;border:0;border-radius:8px;background:#fff;color:#15157d}
+#pasang{position:fixed;z-index:10;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;box-sizing:border-box;padding:16px;border-radius:12px;background:#fff;color:#1c2140;border:1px solid #cfd5ea;box-shadow:0 8px 28px rgba(12,14,78,.28);font-size:15px;line-height:1.45}
+#pasang .atas{display:flex;gap:12px;align-items:center}#pasang img{width:48px;height:48px;border-radius:10px;border:1px solid #dfe3f2}
+#pasang strong{display:block;font-size:16px;color:#15157d}#pasang ol{margin:12px 0 0;padding-left:22px}#pasang li{margin:4px 0}
+#pasang .aksi{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#pasang #pasang-ya{background:#15157d;color:#fff}#pasang button:focus-visible{outline:3px solid #7f9cff;outline-offset:2px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div id="mulai"><img src="icon.svg" alt="Logo DHJ"><p id="pesan" role="status">Membuka dashboard…</p><button id="ulang" hidden>Coba lagi</button></div>
+<section id="pasang" aria-label="Pasang aplikasi" hidden>
+<div class="atas"><img src="ikon-192.png" alt=""><div><strong>Pasang aplikasi Keuangan DHJ</strong><span id="pasang-teks">Buka langsung dari ikon di perangkat ini.</span></div></div>
+<ol id="pasang-langkah" hidden></ol>
+<div class="aksi"><button id="pasang-nanti">Nanti</button><button id="pasang-ya">Pasang aplikasi</button></div>
+</section>
 <script>
 // Halaman ini hanya bingkai. Login, izin, dan data diperiksa di server Apps Script.
 const SERVER = 'https://script.google.com/macros/s/AKfycbwbgcO-seuTJiPzHtgd-CNsrfCEeNWReTcY7_chk7XNCQOGGKOdAhfXx-ocVhd4HrNY_g/exec';
@@ -158,20 +169,44 @@ async function mulai() {
     f.srcdoc = html.replace('<head>', () => '<head><script>(' + jembatan + ')("' + hal + '");(' + latarFoto + ')(' + JSON.stringify(new URL('./', location.href).href.split('?')[0]) + ',' + JSON.stringify(FOTO) + ');(' + latarHalaman + ')(' + JSON.stringify(new URL('./', location.href).href.split('?')[0]) + ',' + JSON.stringify(FOTO) + ')<\/script>');
     document.body.append(f);
     document.getElementById('mulai').hidden = true;
+    window.DHJ_PASANG();
   } catch (e) {
     pesan.textContent = 'Dashboard belum bisa dibuka. Periksa koneksi internet, lalu coba lagi.';
     ulang.hidden = false;
   }
 }
 document.getElementById('ulang').addEventListener('click', mulai);
-// Ikon PNG untuk iPhone, dibuat dari icon.svg.
-const gambar = new Image();
-gambar.onload = () => {
-  const c = document.createElement('canvas'); c.width = c.height = 180;
-  c.getContext('2d').drawImage(gambar, 0, 0, 180, 180);
-  const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png'); document.head.append(l);
-};
-gambar.src = 'icon.svg';
+// Tombol "Pasang aplikasi". Tidak tampil jika sudah dibuka sebagai aplikasi, atau 14 hari setelah memilih Nanti.
+(() => {
+  const el = (id) => document.getElementById(id), kartu = el('pasang'), KUNCI = 'dhj-pasang-nanti';
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const terpasang = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ditunda = () => { try { return Date.now() < Number(localStorage.getItem(KUNCI) || 0); } catch (e) { return false; } };
+  let ajakan = null;
+  // Kartu baru muncul setelah dashboard terbuka, supaya tidak menutupi pesan galat.
+  const tampil = () => {
+    if (terpasang() || ditunda() || !(ajakan || ios) || !document.querySelector('iframe')) return;
+    kartu.hidden = false;
+  };
+  const tutup = () => { kartu.hidden = true; };
+  window.DHJ_PASANG = tampil;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ajakan = e; tampil(); });
+  addEventListener('appinstalled', () => { ajakan = null; tutup(); });
+  el('pasang-nanti').addEventListener('click', () => {
+    try { localStorage.setItem(KUNCI, String(Date.now() + 14 * 864e5)); } catch (e) {}
+    tutup();
+  });
+  el('pasang-ya').addEventListener('click', async () => {
+    if (ajakan) { const e = ajakan; ajakan = null; tutup(); e.prompt(); return; }
+    // iPhone dan iPad tidak menyediakan pemasangan otomatis, jadi tampilkan langkahnya.
+    el('pasang-teks').textContent = 'Di iPhone dan iPad, pasang lewat menu Bagikan:';
+    el('pasang-langkah').innerHTML = '<li>Buka halaman ini di Safari.</li><li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas). Jika tidak terlihat, buka menu <b>•••</b> dulu.</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.</li>';
+    el('pasang-langkah').hidden = false;
+    el('pasang-ya').hidden = true;
+    el('pasang-nanti').textContent = 'Tutup';
+  });
+})();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 mulai();
 </script>
