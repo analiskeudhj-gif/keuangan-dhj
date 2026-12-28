@@ -31,8 +31,12 @@ window.DHJ_API = async (f, a) => {
   if (!r.ok) throw new Error('Server tidak bisa dihubungi.');
   const h = await r.json();
   if (!h.ok) throw new Error(h.galat || 'Server gagal memproses permintaan.');
+  if (f === 'halamanAR' && h.data && h.data.html) h.data.html = perbaikiNama(h.data.html);
   return h.data;
 };
+// Penamaan alur di Petunjuk pemakaian. Hapus baris ini jika teksnya sudah diganti di Apps Script.
+const NAMA = [["['Berjalan', 'Mulai", "['Berjalan (SPK)', 'Mulai"], ["['Terkirim', 'Barang", "['Terkirim (RFD)', 'Barang"], ["['Invoice', 'Tagihan", "['Invoice (AR JT)', 'Tagihan"]];
+const perbaikiNama = (t) => NAMA.reduce((x, [lama, baru]) => x.replace(lama, () => baru), t);
 // Pengganti google.script.run di dalam dashboard.
 function jembatan(hal) {
   window.HALAMAN_AWAL = hal;
