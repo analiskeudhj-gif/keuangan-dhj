@@ -35,7 +35,12 @@ window.DHJ_API = async (f, a) => {
   return h.data;
 };
 // Penamaan alur di Petunjuk pemakaian. Hapus baris ini jika teksnya sudah diganti di Apps Script.
-const NAMA = [["['SO', 'Pesanan", "['SO (SO - SPK)', 'Pesanan"], ["['Berjalan', 'Mulai", "['Berjalan (SPK - RFD)', 'Mulai"], ["['Terkirim', 'Barang", "['Terkirim (RFD - SJ)', 'Barang"], ["['Invoice', 'Tagihan", "['Invoice (SJ - INV)', 'Tagihan"]];
+const NAMA = [
+  ["['SO', 'Pesanan masuk']", "['SO (SO\u00a0-\u00a0SPK)', 'Pesanan masuk<small style=display:block;margin-top:6px;font-size:12px;font-weight:600;color:#1d4ed8>Delta 0: belum berjalan</small>']"],
+  ["['Berjalan', 'Mulai dikerjakan']", "['Berjalan (SPK\u00a0-\u00a0RFD)', 'Mulai dikerjakan<small style=display:block;margin-top:6px;font-size:12px;font-weight:600;color:#1d4ed8>Delta 1: belum dikirim</small>']"],
+  ["['Terkirim', 'Barang dikirim']", "['Terkirim (RFD\u00a0-\u00a0SJ)', 'Barang dikirim<small style=display:block;margin-top:6px;font-size:12px;font-weight:600;color:#1d4ed8>Delta 2: selisih kirim dan invoice</small>']"],
+  ["['Invoice', 'Tagihan terbit']", "['Invoice (SJ\u00a0-\u00a0INV)', 'Tagihan terbit<small style=display:block;margin-top:6px;font-size:12px;font-weight:600;color:#1d4ed8>Delta 3: belum dibayar</small>']"],
+  ["['Close', 'SO selesai']", "['Close', 'SO selesai<small style=display:block;margin-top:6px;font-size:12px;font-weight:600;color:#1d4ed8>Sumber: DB KOP02 SO CLOSE</small>']"]];
 const perbaikiNama = (t) => NAMA.reduce((x, [lama, baru]) => x.replace(lama, () => baru), t);
 // Pengganti google.script.run di dalam dashboard.
 function jembatan(hal) {
