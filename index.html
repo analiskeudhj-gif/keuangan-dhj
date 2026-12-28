@@ -86,6 +86,58 @@ function latarFoto(dasar, daftar) {
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', siap); else siap();
 }
+// Foto proyek untuk layar tunggu (#layar) dan latar semua halaman, termasuk bingkai AR.
+// Latar halaman hanya berlaku jika pengaturan "latar" di dashboard adalah proyek.
+function latarHalaman(dasar, daftar) {
+  const besar = Math.max(innerWidth, innerHeight) * (window.devicePixelRatio || 1) > 1500 ? 'besar' : 'kecil';
+  const alamat = (i) => dasar + besar + '/' + daftar[i % daftar.length] + '.webp';
+  const muat = (i, ok) => { const g = new Image(); g.onload = () => ok && ok(g.src); g.src = alamat(i); };
+  const pasangGaya = (d) => {
+    if (!d || !d.head || d.getElementById('gaya-foto')) return;
+    const s = d.createElement('style'); s.id = 'gaya-foto';
+    s.textContent = 'html[data-latar=proyek].foto-siap body.b-latar::before{background:linear-gradient(180deg,rgba(244,247,254,.9) 0,rgba(244,247,254,.86) 50%,rgba(244,247,254,.74) 100%),var(--foto-halaman) center/cover no-repeat}' +
+      '#layar div.lf{background-image:var(--foto-layar,none)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;filter:none!important}';
+    d.head.append(s);
+  };
+  let kini = -1;
+  const bingkai = () => { const b = document.getElementById('bingkai-ar'); try { return b && b.contentDocument; } catch (e) { return null; } };
+  const sebar = (url) => [document, bingkai()].forEach((d) => { if (d && d.documentElement) { pasangGaya(d); d.documentElement.style.setProperty('--foto-halaman', 'url("' + url + '")'); d.documentElement.classList.add('foto-siap'); } });
+  const halaman = (i) => { if (i === kini) return; kini = i; muat(i, (url) => { if (kini === i) sebar(url); }); };
+  const siap = () => {
+    pasangGaya(document);
+    let dipantau = null, judul = '';
+    const isiLapis = (e) => {
+      const p = /(\d+)%\s+(\d+)%/.exec(e.style.backgroundPosition || '');
+      if (!p) return;
+      const i = Math.round(p[1] / 20) + (p[2] > 50 ? 6 : 0);
+      if (e.dataset.foto === String(i)) return;
+      e.dataset.foto = i;
+      muat(i, (url) => { if (e.dataset.foto === String(i)) e.style.setProperty('--foto-layar', 'url("' + url + '")'); });
+      muat(i + 5);
+    };
+    const cek = () => {
+      const l = document.getElementById('layar');
+      if (l && l !== dipantau) {
+        dipantau = l;
+        const lihat = () => {
+          l.querySelectorAll('.lf').forEach(isiLapis);
+          const h = l.querySelector('h1'), t = h ? h.textContent : '';
+          // Satu halaman selalu memakai foto yang sama; halaman lain memakai foto lain.
+          if (t && t !== judul) { judul = t; halaman([...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % daftar.length); }
+        };
+        new MutationObserver(lihat).observe(l, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
+        lihat();
+      }
+      const login = document.getElementById('login');
+      if (kini < 0 && login && getComputedStyle(login).display === 'none') halaman(0);
+      const b = bingkai();
+      if (kini >= 0 && b && b.head && !b.getElementById('gaya-foto')) muat(kini, sebar);
+    };
+    cek(); setInterval(cek, 1000);
+    new MutationObserver(cek).observe(document.body, { childList: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', siap); else siap();
+}
 async function mulai() {
   const pesan = document.getElementById('pesan'), ulang = document.getElementById('ulang');
   pesan.textContent = 'Membuka dashboard…'; ulang.hidden = true;
@@ -94,7 +146,7 @@ async function mulai() {
     const hal = new URLSearchParams(location.search).get('hal') === 'ar' ? 'ar' : 'retensi';
     const f = document.createElement('iframe');
     f.title = 'Dashboard Keuangan Project';
-    f.srcdoc = html.replace('<head>', () => '<head><script>(' + jembatan + ')("' + hal + '");(' + latarFoto + ')(' + JSON.stringify(new URL('./', location.href).href.split('?')[0]) + ',' + JSON.stringify(FOTO) + ')<\/script>');
+    f.srcdoc = html.replace('<head>', () => '<head><script>(' + jembatan + ')("' + hal + '");(' + latarFoto + ')(' + JSON.stringify(new URL('./', location.href).href.split('?')[0]) + ',' + JSON.stringify(FOTO) + ');(' + latarHalaman + ')(' + JSON.stringify(new URL('./', location.href).href.split('?')[0]) + ',' + JSON.stringify(FOTO) + ')<\/script>');
     document.body.append(f);
     document.getElementById('mulai').hidden = true;
   } catch (e) {
